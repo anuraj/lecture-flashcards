@@ -9,6 +9,7 @@ Turn lecture PDFs into flashcards in your browser. It is a static site: no serve
 - Review with flip, "study again", shuffle and keyboard shortcuts
 - Export CSV (front, back; no header row) for Anki or a spreadsheet
 - Save a deck to a JSON file and open it again
+- Light and dark themes (follows your system unless you choose one) and a layout that fits phones
 
 ## Privacy
 

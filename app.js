@@ -24,7 +24,8 @@ function save() {
 }
 
 function updateControls() {
-  $('count').textContent = `(${deck.length} card${deck.length === 1 ? '' : 's'})`;
+  $('count').textContent = `${deck.length} card${deck.length === 1 ? '' : 's'}`;
+  $('empty').hidden = deck.length > 0;
   for (const id of ['review-start', 'export-csv', 'export-json', 'clear']) {
     $(id).disabled = deck.length === 0;
   }
@@ -124,7 +125,7 @@ function download(name, type, content) {
 
 function showReview(active) {
   $('review').hidden = !active;
-  $('source').hidden = $('deck').hidden = active;
+  $('hero').hidden = $('source').hidden = $('deck').hidden = active;
 }
 
 function showCard() {
@@ -134,7 +135,12 @@ function showCard() {
     ? `Finished: you got all ${total} cards.`
     : `${total - queue.length} of ${total} learned`;
   $('card-side').textContent = done ? '' : flipped ? 'Answer' : 'Question · select to flip';
-  $('card-text').textContent = done ? 'Well done!' : flipped ? card.back : card.front;
+  const text = done ? 'Well done!' : flipped ? card.back : card.front;
+  $('card-text').textContent = text;
+  $('card-text').classList.toggle('list', text.includes('\n'));
+  $('card').dataset.side = !done && flipped ? 'back' : 'front';
+  $('review-bar').max = total;
+  $('review-bar').value = total - queue.length;
   $('card').disabled = $('again').disabled = $('got').disabled = done;
 }
 
