@@ -77,7 +77,7 @@ function useCards(cards, notes = []) {
     setStatus(['No cards found. See “How cards are made” for the patterns that work.', ...notes].join(' '), true);
   } else if (replaceDeck(cards)) {
     const limit = cards.length === MAX_CARDS ? [`Stopped at the ${MAX_CARDS}-card limit.`] : [];
-    setStatus([`Made ${cards.length} cards. Check them before studying.`, ...limit, ...notes].join(' '));
+    setStatus([`Made ${cards.length} ${cards.length === 1 ? 'card. Check it' : 'cards. Check them'} before studying.`, ...limit, ...notes].join(' '));
   } else {
     setStatus('Kept your current deck.');
   }
