@@ -4,7 +4,7 @@ Turn lecture PDFs into flashcards in your browser. It is a static site: no serve
 
 ## Features
 
-- A landing page (`index.html`) that leads to the app (`app.html`), styled with [Bootstrap](https://getbootstrap.com/) 5.3.9 (kept in `vendor/`, MIT licence)
+- A landing page (`index.html`) that leads to the app (`app.html`), styled with [Bootstrap](https://getbootstrap.com/) 5.3.9 and [Bootstrap Icons](https://icons.getbootstrap.com/) 1.13.2 (both kept in `vendor/`, MIT licence)
 - Choose or drop a PDF, or paste text
 - Edit, add and delete cards
 - Review with flip, "study again", shuffle and keyboard shortcuts

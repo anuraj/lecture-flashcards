@@ -20,6 +20,9 @@ textarea { field-sizing: content; }
 
 .sample { max-width: 22rem; min-height: 12rem; }
 
+.confirm { width: calc(100% - 2rem); max-width: 26rem; }
+.confirm::backdrop { background: rgb(0 0 0 / .55); }
+
 @media (max-width: 22rem) {
   .brand-name { display: none; }
 }

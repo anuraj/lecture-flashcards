@@ -44,7 +44,8 @@ function cardRow(card, index) {
     return element('div', { className: 'col-md-6' },
       element('label', { className: 'd-block small text-body-secondary' }, label, area));
   };
-  const remove = element('button', { type: 'button', textContent: 'Delete', className: 'btn btn-sm btn-outline-danger' });
+  const remove = element('button', { type: 'button', className: 'btn btn-sm btn-outline-danger' },
+    element('i', { className: 'bi bi-trash me-1', ariaHidden: 'true' }), 'Delete');
   remove.setAttribute('aria-label', `Delete card ${index + 1}`);
   remove.addEventListener('click', () => {
     deck.splice(index, 1);
@@ -64,18 +65,35 @@ function render() {
   updateControls();
 }
 
-function replaceDeck(cards) {
-  if (deck.length && !confirm(`Replace your current deck of ${deck.length} cards?`)) return false;
+let lastDialog = Promise.resolve();
+
+// In-app replacement for confirm(). Requests made while the dialog is open wait their turn.
+function ask(title, message, action) {
+  lastDialog = lastDialog.then(() => new Promise((resolve) => {
+    const dialog = $('confirm');
+    $('confirm-title').textContent = title;
+    $('confirm-message').textContent = message;
+    $('confirm-ok').textContent = action;
+    dialog.returnValue = ''; // Escape closes without setting a value
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'ok'), { once: true });
+    dialog.showModal();
+  }));
+  return lastDialog;
+}
+
+async function replaceDeck(cards) {
+  const count = `${deck.length} card${deck.length === 1 ? '' : 's'}`;
+  if (deck.length && !(await ask('Replace deck?', `Your current deck of ${count} will be replaced.`, 'Replace'))) return false;
   deck = cards;
   save();
   render();
   return true;
 }
 
-function useCards(cards, notes = []) {
+async function useCards(cards, notes = []) {
   if (!cards.length) {
     setStatus(['No cards found. See “How cards are made” for the patterns that work.', ...notes].join(' '), true);
-  } else if (replaceDeck(cards)) {
+  } else if (await replaceDeck(cards)) {
     const limit = cards.length === MAX_CARDS ? [`Stopped at the ${MAX_CARDS}-card limit.`] : [];
     setStatus([`Made ${cards.length} ${cards.length === 1 ? 'card. Check it' : 'cards. Check them'} before studying.`, ...limit, ...notes].join(' '));
   } else {
@@ -108,7 +126,8 @@ async function handlePdf(file) {
       notes.push(`${emptyPages.length} page(s) had little or no text (possibly images): ${shown}.`);
     }
     if (truncated) notes.push(`Only the first ${pages.length} pages were read.`);
-    useCards(generateCards(pages), notes);
+    bar.hidden = $('cancel').hidden = true;
+    await useCards(generateCards(pages), notes);
   } catch (error) {
     if (current === controller && !current.signal.aborted) {
       setStatus(error.message || 'Could not read this PDF.', true);
@@ -196,7 +215,7 @@ document.addEventListener('dragleave', (event) => {
 document.addEventListener('drop', (event) => {
   event.preventDefault();
   $('drop').classList.remove('over');
-  if ($('review').hidden) handlePdf(event.dataTransfer.files[0]);
+  if ($('review').hidden && !$('confirm').open) handlePdf(event.dataTransfer.files[0]);
 });
 
 $('from-text').addEventListener('click', () => {
@@ -211,12 +230,13 @@ $('add').addEventListener('click', () => {
   render();
   $('cards').lastElementChild.querySelector('textarea').focus();
 });
-$('clear').addEventListener('click', () => {
-  if (!confirm('Delete all cards from this browser?')) return;
+$('clear').addEventListener('click', async () => {
+  if (!(await ask('Delete all cards?', 'This removes your deck from this browser and cannot be undone.', 'Delete all'))) return;
   deck = [];
   try { localStorage.removeItem(STORAGE_KEY); } catch { /* storage unavailable */ }
   render();
   setStatus('Deck deleted.');
+  $('add').focus(); // the Delete all button is now disabled
 });
 $('export-csv').addEventListener('click', () => {
   download('flashcards.csv', 'text/csv;charset=utf-8', `\ufeff${toCsv(deck)}`);
@@ -231,7 +251,7 @@ $('import').addEventListener('change', async (event) => {
   try {
     const cards = parseDeck(await file.text());
     if (!cards.length) throw new Error('This file does not contain any cards.');
-    if (replaceDeck(cards)) setStatus(`Opened ${cards.length} cards.`);
+    if (await replaceDeck(cards)) setStatus(`Opened ${cards.length} cards.`);
   } catch (error) {
     setStatus(error instanceof SyntaxError ? 'This is not a valid deck file.' : error.message, true);
   }
