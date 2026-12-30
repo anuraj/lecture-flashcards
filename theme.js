@@ -1,27 +1,27 @@
-// Loaded in <head> so that a saved theme applies before the first paint.
+// Loaded in <head> so that the theme applies before the first paint.
 (() => {
   const KEY = 'lecture-flashcards:theme';
-  const apply = (theme) => {
-    if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
-    else delete document.documentElement.dataset.theme;
-  };
-  let saved = 'auto';
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  let choice = 'auto';
   try {
-    saved = localStorage.getItem(KEY) || 'auto';
+    const saved = localStorage.getItem(KEY);
+    if (saved === 'light' || saved === 'dark') choice = saved;
   } catch { /* storage unavailable: follow the system */ }
-  apply(saved);
+
+  const apply = () => {
+    document.documentElement.dataset.bsTheme = choice !== 'auto' ? choice : system.matches ? 'dark' : 'light';
+  };
+  apply();
+  system.addEventListener('change', apply);
 
   document.addEventListener('DOMContentLoaded', () => {
     for (const input of document.querySelectorAll('input[name="theme"]')) {
-      input.checked = input.value === saved;
+      input.checked = input.value === choice;
       input.addEventListener('change', () => {
-        apply(input.value);
-        try { localStorage.setItem(KEY, input.value); } catch { /* not remembered */ }
+        choice = input.value;
+        apply();
+        try { localStorage.setItem(KEY, choice); } catch { /* not remembered */ }
       });
-    }
-    // Unknown stored values fall back to following the system.
-    if (!document.querySelector('input[name="theme"]:checked')) {
-      document.querySelector('input[name="theme"][value="auto"]').checked = true;
     }
   });
 })();

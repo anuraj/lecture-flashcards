@@ -4,6 +4,7 @@ Turn lecture PDFs into flashcards in your browser. It is a static site: no serve
 
 ## Features
 
+- A landing page (`index.html`) that leads to the app (`app.html`), styled with [Bootstrap](https://getbootstrap.com/) 5.3.9 (kept in `vendor/`, MIT licence)
 - Choose or drop a PDF, or paste text
 - Edit, add and delete cards
 - Review with flip, "study again", shuffle and keyboard shortcuts
@@ -15,7 +16,7 @@ Turn lecture PDFs into flashcards in your browser. It is a static site: no serve
 
 The PDF is read on your device and is never uploaded. [PDF.js](https://mozilla.github.io/pdf.js/) (version 6.5.438) and its font data are downloaded from the jsDelivr CDN, so jsDelivr sees a normal web request but no lecture content. You need a connection to load it.
 
-The deck is stored in the browser's `localStorage`. All GitHub Pages project sites under one account share an origin, so your other `<user>.github.io` sites could read it. Use **Delete all** on a shared computer.
+The deck is stored in the browser's `localStorage`. All sites on the same domain share an origin, so other pages on `anuraj.dev` could read it. Use **Delete all** on a shared computer.
 
 ## How cards are made
 
@@ -46,7 +47,7 @@ Headers and footers repeated across pages are ignored. A deck is limited to 300 
 2. In the repository, open **Settings > Pages**.
 3. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
 4. Select `main` and `/ (root)`, then **Save**.
-5. After a minute or two the site is at `https://anuraj.github.io/lecture-flashcards/`.
+5. After a minute or two the site is live. This repository's site is at <https://anuraj.dev/lecture-flashcards/>.
 
 ## Develop
 

@@ -2,116 +2,71 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; connect-src https://cdn.jsdelivr.net; style-src 'self'; font-src 'self' data: blob:; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Turn lecture PDFs into flashcards, entirely in your browser.">
+  <meta name="description" content="Turn lecture PDFs into flashcards in your browser. Free, private, no account.">
   <meta name="color-scheme" content="light dark">
-  <title>Lecture Flashcards</title>
+  <title>Lecture Flashcards · Study cards from your lecture PDFs</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="app.css">
   <script src="theme.js"></script>
-  <script type="module" src="app.js"></script>
 </head>
-<body>
-  <header class="topbar">
-    <div class="wrap">
-      <p class="brand"><span class="logo" aria-hidden="true"></span>Lecture Flashcards</p>
-      <fieldset class="theme">
-        <legend class="visually-hidden">Colour theme</legend>
-        <label><input type="radio" name="theme" value="auto" checked><span>Auto</span></label>
-        <label><input type="radio" name="theme" value="light"><span>Light</span></label>
-        <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
-      </fieldset>
+<body class="bg-body-tertiary">
+  <header class="navbar bg-body border-bottom">
+    <div class="container page flex-nowrap">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-semibold fs-6 me-2"       href="./" aria-label="Lecture Flashcards home">
+        <span class="logo" aria-hidden="true"></span><span class="brand-name">Lecture Flashcards</span>
+      </a>
+      <div class="btn-group btn-group-sm ms-auto" role="group" aria-label="Colour theme">
+        <input class="btn-check" type="radio" name="theme" id="theme-auto" value="auto" checked>
+        <label class="btn btn-outline-secondary" for="theme-auto">Auto</label>
+        <input class="btn-check" type="radio" name="theme" id="theme-light" value="light">
+        <label class="btn btn-outline-secondary" for="theme-light">Light</label>
+        <input class="btn-check" type="radio" name="theme" id="theme-dark" value="dark">
+        <label class="btn btn-outline-secondary" for="theme-dark">Dark</label>
+      </div>
     </div>
   </header>
 
-  <main class="wrap">
-    <div id="hero" class="hero">
-      <h1>Turn lectures into study cards</h1>
-      <p>Add a PDF, tidy up the cards, then test yourself.</p>
-      <p class="badge">Your file stays on this device</p>
-    </div>
-
-    <section id="source" class="panel" aria-labelledby="source-title">
-      <h2 id="source-title">Add lecture material</h2>
-      <label id="drop" class="drop">
-        <input id="file" type="file" accept=".pdf,application/pdf">
-        <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9.5 14.5 12 12l2.5 2.5"/></svg>
-        <strong>Choose a PDF</strong>
-        <span>or drop it here · up to 50 MB, 500 pages</span>
-      </label>
-
-      <div class="row">
-        <progress id="progress" hidden aria-label="Reading PDF"></progress>
-        <button id="cancel" type="button" hidden>Cancel</button>
+  <main class="container page">
+    <section class="row align-items-center g-4 py-5">
+      <div class="col-md-7 text-center text-md-start">
+        <h1 class="display-5 fw-bold">Turn lecture PDFs into flashcards</h1>
+        <p class="lead text-body-secondary">Add your slides, tidy up the cards and test yourself. No account, and your file never leaves your device.</p>
+        <a class="btn btn-primary btn-lg px-4" href="app.html">Create flashcards</a>
       </div>
-      <p id="status" role="status"></p>
-
-      <details>
-        <summary>Paste text instead</summary>
-        <div class="details-body">
-          <label for="paste">Lecture notes</label>
-          <textarea id="paste" rows="6" placeholder="Osmosis: the movement of water across a membrane"></textarea>
-          <button id="from-text" type="button">Make cards from text</button>
-        </div>
-      </details>
-
-      <details>
-        <summary>How cards are made, and limitations</summary>
-        <div class="details-body">
-          <p>Cards come from fixed text rules, not AI. The rules find:</p>
-          <ul>
-            <li><code>Term: definition</code> or <code>Term - definition</code></li>
-            <li>Sentences such as “X is a …”, “X refers to …” or “… is called X”</li>
-            <li><code>Q:</code> line followed by an <code>A:</code> line</li>
-            <li>A heading followed by 2 to 8 bullet points (the bullets must be text; some PDFs draw them as graphics, which are not detected)</li>
-          </ul>
-          <p><strong>Scanned or image-only PDFs do not work.</strong> There is no OCR, so text inside pictures cannot be read. Run the file through an OCR tool first, or paste the text.</p>
-          <p>Columns, tables, equations and unusual layouts may be read incorrectly. The rules are designed for English. Always check the cards against your lecture.</p>
-        </div>
-      </details>
+      <div class="col-md-5">
+        <figure class="card shadow sample mx-auto mb-0 text-center">
+          <div class="card-body d-flex flex-column justify-content-center">
+            <p class="text-uppercase small text-body-secondary mb-2">Example card</p>
+            <p class="h4">Define: Osmosis</p>
+            <hr>
+            <p class="mb-0 text-body-secondary">The movement of water across a membrane.</p>
+          </div>
+        </figure>
+      </div>
     </section>
 
-    <section id="deck" aria-labelledby="deck-title">
-      <div class="deck-head">
-        <h2 id="deck-title">Your deck <span id="count" class="count"></span></h2>
-        <button id="review-start" type="button" class="primary">Review cards</button>
+    <section aria-labelledby="how-title" class="pb-4">
+      <h2 id="how-title" class="h4 text-center mb-4">How it works</h2>
+      <div class="row row-cols-1 row-cols-md-3 g-3">
+        <div class="col"><div class="card h-100"><div class="card-body">
+          <h3 class="h6">1. Add a PDF</h3>
+          <p class="text-body-secondary mb-0">Choose a lecture PDF or paste your notes.</p>
+        </div></div></div>
+        <div class="col"><div class="card h-100"><div class="card-body">
+          <h3 class="h6">2. Check the cards</h3>
+          <p class="text-body-secondary mb-0">Edit, add or delete the cards made from definitions, questions and bullet lists.</p>
+        </div></div></div>
+        <div class="col"><div class="card h-100"><div class="card-body">
+          <h3 class="h6">3. Study</h3>
+          <p class="text-body-secondary mb-0">Flip through your deck, or export it to CSV.</p>
+        </div></div></div>
       </div>
-      <div class="toolbar">
-        <button id="add" type="button">Add card</button>
-        <label class="button">Open deck file<input id="import" type="file" accept=".json,application/json"></label>
-        <button id="export-json" type="button">Save deck file</button>
-        <button id="export-csv" type="button">Export CSV</button>
-        <button id="clear" type="button" class="danger">Delete all</button>
-      </div>
-      <p class="hint">Your deck is saved in this browser. On a shared computer, delete it when you finish.</p>
-      <p id="empty" class="empty">No cards yet. Add a PDF above, or create a card yourself.</p>
-      <ol id="cards"></ol>
-    </section>
-
-    <section id="review" aria-labelledby="review-title" hidden>
-      <div class="deck-head">
-        <h2 id="review-title">Review</h2>
-        <button id="review-end" type="button">Back to deck</button>
-      </div>
-      <progress id="review-bar" aria-label="Cards learned"></progress>
-      <p id="review-progress" class="hint" role="status"></p>
-      <button id="card" type="button" class="flashcard" aria-live="polite">
-        <span id="card-side" class="side"></span>
-        <span id="card-text"></span>
-      </button>
-      <div class="grades">
-        <button id="again" type="button">Study again</button>
-        <button id="got" type="button" class="primary">Got it</button>
-      </div>
-      <div class="row center">
-        <button id="shuffle" type="button" class="quiet">Shuffle and restart</button>
-      </div>
-      <p class="hint keys">Space flips · 1 study again · 2 got it · Esc leaves</p>
+      <p class="text-center text-body-secondary small mt-4">Cards come from simple text rules, not AI. Scanned or image-only PDFs are not supported.</p>
     </section>
   </main>
-
-  <noscript><p class="wrap">This app needs JavaScript.</p></noscript>
 </body>
 </html>

@@ -12,7 +12,7 @@ let controller = null;
 
 function setStatus(message, isError = false) {
   $('status').textContent = message;
-  $('status').classList.toggle('error', isError);
+  $('status').classList.toggle('text-danger', isError);
 }
 
 function save() {
@@ -39,11 +39,12 @@ function element(tag, props = {}, ...children) {
 
 function cardRow(card, index) {
   const field = (key, label) => {
-    const area = element('textarea', { value: card[key], rows: key === 'front' ? 2 : 3 });
+    const area = element('textarea', { value: card[key], rows: key === 'front' ? 2 : 3, className: 'form-control mt-1' });
     area.addEventListener('input', () => { card[key] = area.value; save(); });
-    return element('label', {}, label, area);
+    return element('div', { className: 'col-md-6' },
+      element('label', { className: 'd-block small text-body-secondary' }, label, area));
   };
-  const remove = element('button', { type: 'button', textContent: 'Delete', className: 'danger' });
+  const remove = element('button', { type: 'button', textContent: 'Delete', className: 'btn btn-sm btn-outline-danger' });
   remove.setAttribute('aria-label', `Delete card ${index + 1}`);
   remove.addEventListener('click', () => {
     deck.splice(index, 1);
@@ -52,10 +53,10 @@ function cardRow(card, index) {
     ($('cards').children[index]?.querySelector('button') ?? $('add')).focus();
   });
   const title = `Card ${index + 1}${card.page ? ` · page ${card.page}` : ''}`;
-  return element('li', {},
-    element('div', { className: 'meta' }, element('span', { textContent: title }), remove),
-    field('front', 'Front'),
-    field('back', 'Back'));
+  return element('li', { className: 'card' },
+    element('div', { className: 'card-header d-flex justify-content-between align-items-center' },
+      element('span', { className: 'small text-body-secondary', textContent: title }), remove),
+    element('div', { className: 'card-body row g-3' }, field('front', 'Front'), field('back', 'Back')));
 }
 
 function render() {
@@ -125,7 +126,7 @@ function download(name, type, content) {
 
 function showReview(active) {
   $('review').hidden = !active;
-  $('hero').hidden = $('source').hidden = $('deck').hidden = active;
+  $('source').hidden = $('deck').hidden = active;
 }
 
 function showCard() {
