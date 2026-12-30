@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; connect-src https://cdn.jsdelivr.net; style-src 'self'; font-src 'self' data: blob:; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Turn lecture PDFs into flashcards, entirely in your browser.">
+  <title>Lecture Flashcards</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Lecture Flashcards</h1>
+    <p>Turn lecture PDFs into study cards. Your file is processed on this device and never uploaded.</p>
+  </header>
+
+  <main>
+    <section id="source" aria-labelledby="source-title">
+      <h2 id="source-title">1. Add lecture material</h2>
+      <label id="drop" class="drop">
+        <input id="file" type="file" accept=".pdf,application/pdf">
+        <strong>Choose a PDF</strong>
+        <span>or drop it here (up to 50 MB, 500 pages)</span>
+      </label>
+
+      <details>
+        <summary>Paste text instead</summary>
+        <label for="paste">Lecture notes</label>
+        <textarea id="paste" rows="8" placeholder="Osmosis: the movement of water across a membrane"></textarea>
+        <button id="from-text" type="button">Make cards from text</button>
+      </details>
+
+      <details>
+        <summary>How cards are made, and limitations</summary>
+        <p>Cards come from fixed text rules, not AI. The rules find:</p>
+        <ul>
+          <li><code>Term: definition</code> or <code>Term - definition</code></li>
+          <li>Sentences such as “X is a …”, “X refers to …” or “… is called X”</li>
+          <li><code>Q:</code> line followed by an <code>A:</code> line</li>
+          <li>A heading followed by 2 to 8 bullet points (the bullets must be text; some PDFs draw them as graphics, which are not detected)</li>
+        </ul>
+        <p><strong>Scanned or image-only PDFs do not work.</strong> There is no OCR, so text inside pictures cannot be read. Run the file through an OCR tool first, or paste the text.</p>
+        <p>Columns, tables, equations and unusual layouts may be read incorrectly. The rules are designed for English. Always check the cards against your lecture.</p>
+      </details>
+
+      <div class="row">
+        <progress id="progress" hidden aria-label="Reading PDF"></progress>
+        <button id="cancel" type="button" hidden>Cancel</button>
+      </div>
+      <p id="status" role="status"></p>
+    </section>
+
+    <section id="deck" aria-labelledby="deck-title">
+      <h2 id="deck-title">2. Edit your deck <span id="count"></span></h2>
+      <div class="row">
+        <button id="review-start" type="button" class="primary">Review cards</button>
+        <button id="add" type="button">Add card</button>
+        <button id="export-csv" type="button">Export CSV</button>
+        <button id="export-json" type="button">Save deck file</button>
+        <label class="button">Open deck file<input id="import" type="file" accept=".json,application/json"></label>
+        <button id="clear" type="button" class="danger">Delete all</button>
+      </div>
+      <p class="hint">Your deck is saved in this browser. On a shared computer, delete it when you finish.</p>
+      <ol id="cards"></ol>
+    </section>
+
+    <section id="review" aria-labelledby="review-title" hidden>
+      <h2 id="review-title">Review</h2>
+      <p id="review-progress" role="status"></p>
+      <button id="card" type="button" class="flashcard" aria-live="polite">
+        <span id="card-side" class="side"></span>
+        <span id="card-text"></span>
+      </button>
+      <div class="row center">
+        <button id="again" type="button">Study again (1)</button>
+        <button id="got" type="button" class="primary">Got it (2)</button>
+      </div>
+      <div class="row center">
+        <button id="shuffle" type="button">Shuffle and restart</button>
+        <button id="review-end" type="button">Back to deck</button>
+      </div>
+      <p class="hint">Press Space to flip, 1 to study again, 2 when you know it, Esc to leave.</p>
+    </section>
+  </main>
+
+  <noscript><p>This app needs JavaScript.</p></noscript>
+</body>
+</html>
